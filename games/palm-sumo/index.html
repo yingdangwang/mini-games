@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>竹巅对掌 · 内力争锋 1v1</title>
+<style>
+  :root {
+    --ink: #1a2126;
+    --ink-soft: #4a5963;
+    --paper: rgba(248, 246, 240, 0.90);
+    --paper-solid: #f7f4ec;
+    --border: rgba(26, 33, 38, 0.14);
+    --jade: #1e8f7c;
+    --crimson: #b83a34;
+    --gold: #c9922c;
+    --gold-bright: #f5ca63;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: #dce5e1;
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Noto Serif SC", "Microsoft YaHei", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .hidden { display: none !important; }
+
+  .overlay {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: rgba(16, 24, 30, 0.36); backdrop-filter: blur(4px); z-index: 20;
+  }
+  .card {
+    width: min(450px, 100%); max-height: 92dvh; overflow-y: auto;
+    background: var(--paper-solid); border-radius: 20px; padding: 20px 22px;
+    box-shadow: 0 20px 50px rgba(10, 18, 24, 0.28); border: 1px solid var(--border);
+  }
+  .header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .title { margin: 0; font-size: 21px; font-weight: 900; letter-spacing: 0.06em; }
+  .badges { display: flex; gap: 6px; font-size: 11px; font-weight: 700; }
+  .badge { padding: 4px 8px; border-radius: 999px; background: rgba(30, 143, 124, 0.14); color: var(--jade); }
+  .badge.gray { background: rgba(26, 33, 38, 0.08); color: var(--ink-soft); }
+
+  .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .input {
+    flex: 1; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: #fff; font-size: 14px; color: var(--ink); outline: none;
+  }
+  .input:focus { border-color: var(--jade); }
+  .seg { display: flex; background: rgba(26, 33, 38, 0.07); padding: 3px; border-radius: 10px; gap: 3px; }
+  .seg button { border: 0; background: transparent; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+  .seg button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+  .look-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .look-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px;
+    border: 1.5px solid var(--border); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--ink);
+  }
+  .look-chip.active { border-color: var(--jade); background: rgba(30, 143, 124, 0.10); color: var(--jade); }
+  .look-chip .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .tabs button { height: 38px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; font-size: 14px; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+  .tabs button.active { background: var(--ink); border-color: var(--ink); color: #f7f4ec; }
+
+  .btn { width: 100%; height: 42px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  .btn-primary { background: linear-gradient(135deg, #1e8f7c, #13685a); color: #fff; }
+  .btn-dark { background: var(--ink); color: #f7f4ec; }
+  .btn-ghost { background: rgba(26, 33, 38, 0.08); color: var(--ink); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .divider { display: flex; align-items: center; gap: 10px; color: var(--ink-soft); font-size: 12px; margin: 2px 0; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  .ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .ai-card { text-align: left; padding: 9px 11px; border-radius: 12px; border: 1.5px solid var(--border); background: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+  .ai-card strong { font-size: 14px; color: var(--ink); }
+  .ai-card span { font-size: 11px; color: var(--ink-soft); line-height: 1.3; }
+  .ai-card.active { border-color: var(--jade); background: rgba(30, 143, 124, 0.08); }
+
+  .tips { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(26, 33, 38, 0.05); font-size: 12px; color: var(--ink-soft); line-height: 1.55; }
+  .tips b { color: var(--ink); }
+
+  .code-box { margin: 14px 0; padding: 14px; border-radius: 14px; background: rgba(30, 143, 124, 0.09); text-align: center; }
+  .code-value { font-size: 36px; font-weight: 900; letter-spacing: 8px; color: var(--jade); margin: 4px 0 10px; }
+
+  /* 水墨纸感局内 HUD */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  .hud-top {
+    position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); left: 10px; right: 10px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .hud-btn {
+    pointer-events: auto; border: 1px solid var(--border); height: 34px; padding: 0 11px; border-radius: 999px;
+    background: var(--paper); backdrop-filter: blur(8px); color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .center-hud {
+    flex: 1; max-width: 390px; background: var(--paper); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 8px 13px 10px;
+    box-shadow: 0 4px 18px rgba(15, 25, 30, 0.10);
+  }
+  .hud-header { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 5px; }
+  .lives-row { display: flex; align-items: center; gap: 4px; }
+  .life-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--jade); transition: transform 0.2s, opacity 0.2s; }
+  .life-dot.opp { background: var(--crimson); }
+  .life-dot.lost { background: rgba(26, 33, 38, 0.16); transform: scale(0.75); }
+  .qi-grid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+  .qi-col { display: flex; flex-direction: column; gap: 3px; }
+  .qi-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+  .qi-status-pill {
+    display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px;
+    font-size: 11px; font-weight: 800; color: var(--ink-soft);
+    padding: 3px 8px; border-radius: 999px; background: rgba(26, 33, 38, 0.06);
+    align-self: flex-end; white-space: nowrap;
+  }
+  .qi-status-pill.gather { background: rgba(30, 143, 124, 0.14); color: var(--jade); }
+  .qi-status-pill.warn { background: rgba(184, 58, 52, 0.14); color: var(--crimson); }
+  .bar-track { height: 7px; border-radius: 999px; background: rgba(26, 33, 38, 0.10); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.06s linear; }
+  .bar-fill.qi-me { background: linear-gradient(90deg, #167264, #36c4ab); }
+  .bar-fill.qi-opp { background: linear-gradient(90deg, #e05e56, #a32b26); margin-left: auto; }
+  .bar-fill.poise-me { background: #3b82f6; height: 4px; }
+  .bar-fill.poise-opp { background: #f97316; height: 4px; margin-left: auto; }
+  .bar-fill.danger { background: #dc2626 !important; }
+  .score-mid { font-size: 12px; font-weight: 900; color: var(--gold); text-align: center; min-width: 34px; }
+
+  /* 实时战术引导胶囊 */
+  .tactic-tip {
+    position: absolute; top: calc(env(safe-area-inset-top, 0px) + 94px); left: 50%; transform: translateX(-50%);
+    background: rgba(248, 246, 240, 0.90); backdrop-filter: blur(8px); color: var(--ink);
+    border: 1px solid var(--border); padding: 4px 12px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 3px 12px rgba(15,25,30,0.10);
+  }
+  .tactic-tip.warn { background: rgba(184, 58, 52, 0.92); color: #fff; border-color: transparent; }
+  .tactic-tip.good { background: rgba(30, 143, 124, 0.92); color: #fff; border-color: transparent; }
+  /* 0.7s 对掌蓄势条 */
+  .clash-charge {
+    position: absolute; top: calc(env(safe-area-inset-top, 0px) + 124px); left: 50%; transform: translateX(-50%);
+    background: rgba(26, 33, 38, 0.85); color: #f5ca63; padding: 5px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 8px;
+  }
+  .clash-charge-bar { width: 84px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.25); overflow: hidden; }
+  .clash-charge-fill { height: 100%; width: 0%; background: #f5ca63; }
+
+  /* 3.5s 拼内力阶段：中央脉冲太极气眼（仅在拼内力阶段出现！） */
+  #duel-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 15;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  }
+  .duel-banner {
+    background: rgba(20, 26, 32, 0.88); color: #f5ca63; padding: 8px 18px; border-radius: 16px;
+    border: 1.5px solid rgba(245, 202, 99, 0.65); text-align: center; min-width: 240px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+  .duel-title { font-size: 15px; font-weight: 900; letter-spacing: 0.08em; }
+  .duel-tug-track { position: relative; height: 12px; border-radius: 999px; background: linear-gradient(90deg, #1e8f7c 0%, #b83a34 100%); margin-top: 6px; overflow: hidden; }
+  .duel-tug-pin { position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px #f5ca63; transform: translate(-50%, -50%); }
+
+  #duel-tap-btn {
+    pointer-events: auto;
+    width: 132px; height: 132px; border-radius: 50%;
+    border: 3px solid #f5ca63;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 250, 224, 0.96), rgba(245, 202, 99, 0.82));
+    color: #5a3400; font-size: 20px; font-weight: 900; letter-spacing: 0.08em;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    box-shadow: 0 0 36px rgba(245, 202, 99, 0.85), inset 0 0 16px rgba(255, 255, 255, 0.8);
+    cursor: pointer; touch-action: manipulation;
+    animation: pulseRing 0.55s infinite alternate ease-in-out;
+  }
+  #duel-tap-btn small { font-size: 11px; font-weight: 700; opacity: 0.85; letter-spacing: 0; }
+  #duel-tap-btn:active { transform: scale(0.90) !important; }
+  #duel-tap-btn.empty {
+    background: radial-gradient(circle, rgba(160,165,170,0.9), rgba(100,105,110,0.85));
+    border-color: #9ca3af; color: #f3f4f6; animation: none; box-shadow: none;
+  }
+  @keyframes pulseRing {
+    from { transform: scale(0.97); box-shadow: 0 0 22px rgba(245, 202, 99, 0.7); }
+    to { transform: scale(1.06); box-shadow: 0 0 44px rgba(245, 202, 99, 1.0); }
+  }
+
+  /* 底部轻量提示条（无任何按钮遮挡触控区） */
+  .hud-bottom {
+    position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); left: 50%; transform: translateX(-50%);
+    width: min(340px, calc(100% - 28px)); background: var(--paper); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 7px 12px;
+  }
+  .meter-row { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; }
+  .meter-track { position: relative; flex: 1; height: 7px; border-radius: 99px; background: rgba(26, 33, 38, 0.12); }
+  .meter-center { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: rgba(26, 33, 38, 0.35); transform: translateX(-50%); }
+  .meter-pin { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: var(--jade); transform: translate(-50%, -50%); }
+  .meter-pin.opp { background: var(--crimson); width: 9px; height: 9px; }
+  .meter-pin.danger { background: #dc2626; }
+  .ctrl-hint { text-align: center; font-size: 11px; color: var(--ink-soft); }
+
+  #callout {
+    position: fixed; left: 50%; top: 27%; transform: translate(-50%, -50%) scale(0.85);
+    font-size: clamp(26px, 6vw, 44px); font-weight: 900; letter-spacing: 0.12em;
+    color: var(--ink); text-shadow: 0 2px 14px rgba(255,255,255,0.95), 0 0 24px rgba(245,202,99,0.75);
+    pointer-events: none; opacity: 0; transition: all 0.18s ease; z-index: 18; white-space: nowrap;
+  }
+  #callout.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  .result-title { margin: 0 0 6px; font-size: 30px; font-weight: 900; text-align: center; letter-spacing: 0.08em; }
+  .result-title.win { color: var(--jade); }
+  .result-title.lose { color: var(--crimson); }
+  .result-score { font-size: 36px; font-weight: 900; text-align: center; margin: 4px 0 8px; }
+  .result-sub { text-align: center; color: var(--ink-soft); font-size: 13px; margin: 0 0 16px; }
+
+  #toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: #f7f4ec; padding: 9px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 40;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="callout"></div>
+<div id="toast"></div>
+
+<!-- 大厅 -->
+<div id="lobby" class="overlay">
+  <div class="card">
+    <div class="header-row">
+      <h1 class="title">竹巅对掌 · 内力争锋</h1>
+      <div class="badges">
+        <a href="../../" class="badge" style="text-decoration:none" title="返回游戏主页">🏠 主页</a>
+        <span class="badge" id="lobby-online">单机 AI 版</span>
+        <span class="badge gray hidden" id="lobby-ping">-- ms</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <input id="nickname-input" class="input" maxlength="12" placeholder="输入你的江湖名号">
+      <div class="seg">
+        <button type="button" data-bo="1" class="active">1局(3命)</button>
+        <button type="button" data-bo="2">BO3</button>
+      </div>
+    </div>
+
+    <div id="look-picker" class="look-grid"></div>
+
+    <div class="tabs">
+      <button type="button" data-tab="ai" class="active">闯荡江湖 (AI)</button>
+      <button type="button" disabled title="GitHub 静态页面暂不支持实时联机服务，请体验 4 档 AI 对战" style="opacity:0.48;cursor:not-allowed;background:rgba(26,33,38,0.04)">🔒 在线 1v1（暂关）</button>
+    </div>
+
+    <div id="panel-ai">
+      <div id="ai-picker" class="ai-grid"></div>
+      <button id="btn-start-ai" type="button" class="btn btn-primary">登竹对决</button>
+    </div>
+
+    <div id="panel-online" class="stack hidden">
+      <button id="btn-quick-match" type="button" class="btn btn-primary">快速匹配对手</button>
+      <div class="divider">或邀好友对掌</div>
+      <button id="btn-create-room" type="button" class="btn btn-dark">创建 4 位好友房</button>
+      <div class="row" style="margin-bottom:0">
+        <input id="room-code-input" class="input" maxlength="4" placeholder="输入 4 位房间号" style="text-transform:uppercase;letter-spacing:2px;font-weight:800">
+        <button id="btn-join-room" type="button" class="btn btn-ghost" style="width:96px">加入</button>
+      </div>
+    </div>
+
+    <div class="tips">
+      <b>纯单指触摸：</b>松手<b>收掌蓄气</b>(+8/s) · 上滑实推 · 下滑撤手 · 左右调宽。<br>
+      <b>真实物理重心 + 下盘稳度（3 命制）：</b>每次挨实推破功或推掌扑空都会削弱<b>下盘稳度</b>，失重 2~3 次下盘发虚后一推即真实摔倒！双掌顶死 <b>0.85s</b> 进 <b>4.0s 拼内力</b>（对手内力隐匿）。
+    </div>
+  </div>
+</div>
+
+<!-- 等待匹配 -->
+<div id="waiting" class="overlay hidden">
+  <div class="card" style="text-align:center">
+    <h2 id="waiting-title" style="margin:0 0 8px;font-size:20px">等待对手...</h2>
+    <div id="waiting-code-wrap" class="code-box hidden">
+      <div style="font-size:12px;color:var(--ink-soft)">房间号</div>
+      <div id="waiting-code" class="code-value">----</div>
+      <button id="btn-copy-link" type="button" class="btn btn-primary" style="height:38px;font-size:13px">复制邀请链接</button>
+    </div>
+    <p id="waiting-sub" style="color:var(--ink-soft);font-size:13px;margin:0 0 14px"></p>
+    <button id="btn-cancel-wait" type="button" class="btn btn-ghost">取消返回</button>
+  </div>
+</div>
+
+<!-- 局内 HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <button id="btn-quit-game" type="button" class="hud-btn">退场</button>
+    <div class="center-hud">
+      <div class="hud-header">
+        <div class="lives-row">
+          <span id="p1-name">青衫宗师</span>
+          <span id="p1-lives" class="lives-row"></span>
+        </div>
+        <span id="round-info" style="font-size:11px;color:var(--gold)">1v1</span>
+        <div class="lives-row">
+          <span id="p2-lives" class="lives-row"></span>
+          <span id="p2-name">赤袍护法</span>
+        </div>
+      </div>
+      <div class="qi-grid">
+        <div class="qi-col">
+          <div class="qi-meta"><span id="qi-me-state">我的内力</span><span id="qi-me-num">60</span></div>
+          <div class="bar-track"><div id="qi-me-fill" class="bar-fill qi-me" style="width:60%"></div></div>
+        </div>
+        <div class="score-mid" id="score-mid">0:0</div>
+        <div class="qi-col">
+          <div class="qi-meta"><span id="opp-bal-txt">下盘稳健</span><span id="opp-aura-pill" class="qi-status-pill" style="padding:1px 6px">内力隐匿</span></div>
+          <div class="bar-track"><div id="opp-bal-fill" class="bar-fill qi-opp" style="width:100%"></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span id="hud-ping" class="hud-btn" style="display:inline-flex;align-items:center;pointer-events:none;font-size:11px">--</span>
+      <button id="btn-mute" type="button" class="hud-btn" style="padding:0 9px">🔊</button>
+    </div>
+  </div>
+
+  <div id="tactic-tip" class="tactic-tip">✓ 掌宽已对齐 · ↑上滑推掌 / 按住不动回气</div>
+  <div id="clash-charge" class="clash-charge hidden">
+    <span>⚡ 对掌蓄势 · 即将拼内力</span>
+    <div class="clash-charge-bar"><div id="clash-charge-fill" class="clash-charge-fill"></div></div>
+  </div>
+
+  <div id="duel-overlay" class="hidden">
+    <div class="duel-banner">
+      <div class="duel-title" id="duel-timer-txt">内力死斗！狂点气眼 (4.0s)</div>
+      <div class="duel-tug-track"><div id="duel-tug-pin" class="duel-tug-pin"></div></div>
+    </div>
+    <button id="duel-tap-btn" type="button">
+      <span>催劲！</span>
+      <small id="duel-tap-sub">每点 -2.0 内力</small>
+    </button>
+  </div>
+
+  <div class="hud-bottom" id="hud-bottom">
+    <div class="meter-row">
+      <span>重心</span>
+      <div class="meter-track"><div class="meter-center"></div><div id="balance-opp" class="meter-pin opp" style="left:50%"></div><div id="balance-pin" class="meter-pin" style="left:50%"></div></div>
+      <span>掌宽</span>
+      <div class="meter-track"><div id="spread-opp" class="meter-pin opp" style="left:40%"></div><div id="spread-me" class="meter-pin" style="left:40%"></div></div>
+    </div>
+    <div class="ctrl-hint">松手收掌蓄气 · 上滑实推 · 下滑撤手 · 左右调宽</div>
+  </div>
+</div>
+
+<!-- 结算 -->
+<div id="result-modal" class="overlay hidden">
+  <div class="card">
+    <h2 id="result-title" class="result-title win">大获全胜！</h2>
+    <div id="result-score" class="result-score">1 : 0</div>
+    <p id="result-sub" class="result-sub"></p>
+    <div class="stack">
+      <button id="btn-rematch" type="button" class="btn btn-primary">再战江湖</button>
+      <button id="btn-back-lobby" type="button" class="btn btn-ghost">返回大厅</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/three.min.js?v=v1"></script>
+<script src="js/bundle.js?v=v20261220m"></script>
+</body>
+</html>

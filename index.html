@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>烟斗小游戏 · MINI GAMES LAB — 3D 创意小游戏合集</title>
+<meta name="description" content="即点即玩的原创 3D 小游戏合集，内置 Switch 掌机、清爽大厅、极简直达、综合门户、复古街机与潮玩手账 6 套 UI 风格实时切换。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
+<link rel="stylesheet" href="./css/hub.css?v=1">
+</head>
+<body data-style="switch">
+  <!-- 顶部吸顶工作台：品牌 + 6套UI风格实时切换栏 + 搜索框 -->
+  <header class="hub-topbar">
+    <div class="hub-container topbar-inner">
+      <a class="hub-brand" href="#top" id="brand-link">
+        <span class="brand-mark" id="brand-mark">MG</span>
+        <span class="brand-text">
+          <strong id="site-title">烟斗小游戏</strong>
+          <small id="site-subtitle">MINI GAMES LAB</small>
+        </span>
+      </a>
+
+      <div class="search-box">
+        <span class="search-ico" aria-hidden="true">🔍</span>
+        <input id="search-input" type="search" placeholder="搜索游戏或标签…" aria-label="搜索游戏">
+      </div>
+    </div>
+
+    <div class="style-bar-wrap">
+      <div class="hub-container style-bar-inner">
+        <span class="style-bar-label">界面风格</span>
+        <div class="style-pills" id="style-pills" role="tablist" aria-label="切换主页 UI 风格"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 动态主题主舞台 -->
+  <main id="top" class="hub-stage">
+    <div id="stage-root" class="hub-container"></div>
+  </main>
+
+  <footer class="hub-footer">
+    <div class="hub-container footer-inner">
+      <div>
+        <strong id="footer-title">烟斗小游戏 · MINI GAMES LAB</strong>
+        <p id="footer-desc">纯静态零构建 · 多风格可切换 3D 小游戏合集</p>
+      </div>
+      <div class="footer-meta">
+        <span id="current-style-desc" class="style-hint"></span>
+        <button type="button" id="btn-guide" class="guide-btn">➕ 如何添加新游戏</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 游戏详情弹窗（支持 #game/<id> 直链） -->
+  <dialog id="detail-modal" class="hub-modal" aria-labelledby="detail-title">
+    <div class="modal-card">
+      <button type="button" id="detail-close" class="modal-close" aria-label="关闭详情">✕</button>
+      <div id="detail-media" class="modal-media"></div>
+      <div class="modal-body">
+        <div id="detail-badges" class="modal-badges"></div>
+        <h2 id="detail-title" class="modal-title"></h2>
+        <p id="detail-tagline" class="modal-tagline"></p>
+        <div id="detail-actions" class="modal-actions"></div>
+        <div id="detail-specs" class="modal-specs"></div>
+        <div id="detail-content" class="modal-content"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 如何新增游戏说明弹窗 -->
+  <dialog id="guide-modal" class="hub-modal" aria-labelledby="guide-title">
+    <div class="modal-card modal-guide">
+      <button type="button" id="guide-close" class="modal-close" aria-label="关闭">✕</button>
+      <div class="modal-body">
+        <h2 id="guide-title" class="modal-title">➕ 三步新增一个小游戏</h2>
+        <p class="modal-tagline">所有 6 套主页 UI 风格均由同一个配置文件自动生成，无需改 HTML 或 CSS：</p>
+        <ol class="guide-steps">
+          <li>把新小游戏的静态文件放进仓库目录 <code>games/&lt;游戏名&gt;/</code>（入口为 <code>index.html</code>，资源尽量使用相对路径）。</li>
+          <li>打开 <code>data/games.js</code>，在 <code>games: [ ... ]</code> 数组末尾复制粘贴一条模板对象，填写名称、<code>playUrl: './games/&lt;游戏名&gt;/'</code>、<code>joycon</code> 配色与封面主题。</li>
+          <li>若新游戏暂时无法在 GitHub Pages 运行（例如需要独立联机服务器），把 <code>enabled</code> 设为 <code>false</code> 并填写 <code>disabledReason</code> 即可一键置灰关闭。</li>
+        </ol>
+        <div class="modal-actions">
+          <button type="button" id="guide-ok" class="action-btn action-primary">知道了</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="hub-toast" class="hub-toast" role="status" aria-live="polite"></div>
+
+  <script src="./data/games.js?v=1"></script>
+  <script src="./js/covers.js?v=1"></script>
+  <script src="./js/hub.js?v=1"></script>
+</body>
+</html>

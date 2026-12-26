@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+<title>躲避子弹 3D · 猪笼城寨</title>
+<meta name="description" content="在功夫猪笼城寨中只用上半身弯曲躲避民国枪手子弹的 3D 物理游戏">
+<style>
+  :root{
+    --bg:#12151c; --fg:#f4f7fb; --panel:rgba(15,19,28,.88);
+    --accent:#ffb84a; --danger:#ff2f3d; --rec:#ff3b30; --replay-tint:#b8e6c1;
+    --howto-bg:#1b202b; --howto-fg:#f4f7fb;
+    --result-bg:#141822; --result-fg:#f4f7fb; --result-accent:#ffb84a; --result-accent-fg:#141822;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    touch-action:manipulation;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  }
+  button{touch-action:manipulation;font:inherit;cursor:pointer}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #game{position:fixed;inset:0;height:100dvh}
+  #cv{display:block;width:100%;height:100%;touch-action:none}
+
+  /* Glassmorphism Top Score Capsule */
+  #hud-top{
+    position:absolute; left:50%; transform:translateX(-50%);
+    top:calc(env(safe-area-inset-top,0px) + 12px);
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    pointer-events:none; z-index:4;
+  }
+  #score-pill{
+    display:flex; align-items:baseline; gap:12px;
+    padding:7px 20px; border-radius:999px;
+    background:rgba(14,18,28,.56);
+    border:1px solid rgba(255,255,255,.18);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 6px 24px rgba(0,0,0,.28);
+  }
+  #count{
+    font-size:28px; font-weight:800; letter-spacing:.02em; color:#fff;
+    text-shadow:0 2px 6px rgba(0,0,0,.45);
+  }
+  #graze-badge{
+    font-size:13px; font-weight:700; color:var(--accent);
+    padding:2px 8px; border-radius:999px;
+    background:rgba(255,184,74,.14); border:1px solid rgba(255,184,74,.38);
+    white-space:nowrap;
+  }
+  #graze-pop{
+    font-size:15px; font-weight:800; color:#ffe082; letter-spacing:.06em;
+    text-shadow:0 2px 10px rgba(255,152,0,.7), 0 1px 2px rgba(0,0,0,.85);
+    opacity:0; transform:translateY(6px) scale(.88);
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  #graze-pop.show{
+    opacity:1; transform:translateY(0) scale(1.06);
+  }
+
+  /* Top-right floating action buttons */
+  #hud-actions{
+    position:absolute; right:12px; top:calc(env(safe-area-inset-top,0px) + 12px);
+    display:flex; align-items:center; gap:8px; z-index:5;
+  }
+  .hero-switch{
+    display:inline-flex; align-items:center; padding:3px; gap:2px;
+    height:38px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);
+    background:rgba(14,18,28,.58);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+    transition:opacity .15s;
+  }
+  .hero-switch.loading{opacity:.55; pointer-events:none}
+  .hero-tab{
+    height:30px; padding:0 11px; border-radius:999px; border:0;
+    background:transparent; color:rgba(244,247,251,.82);
+    font-size:12.5px; font-weight:600; white-space:nowrap;
+    transition:background .15s, color .15s, transform .1s;
+  }
+  .hero-tab:hover{color:#fff; background:rgba(255,255,255,.1)}
+  .hero-tab.active{
+    background:var(--accent); color:#141822; font-weight:800;
+    box-shadow:0 2px 8px rgba(255,184,74,.35);
+  }
+  .hero-tab:active{transform:scale(.95)}
+  .hud-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:4px;
+    height:38px; padding:0 12px; border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);
+    background:rgba(14,18,28,.58); color:#fff;
+    font-size:13px; font-weight:600;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+    transition:background .15s, border-color .15s, transform .1s;
+  }
+  .hud-btn:hover{background:rgba(28,36,54,.82); border-color:rgba(255,255,255,.4)}
+  .hud-btn:active{transform:scale(.95)}
+  #btn-mute{width:38px; padding:0; font-size:16px}
+  .home-btn{text-decoration:none}
+  @media (max-width:760px){
+    #hud-actions{right:10px; top:calc(env(safe-area-inset-top,0px) + 12px); gap:6px}
+    .home-tx{display:none}
+    .home-btn{width:34px; padding:0}
+    .hero-switch{
+      position:fixed; left:50%; transform:translateX(-50%);
+      bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+      height:36px; padding:3px; z-index:5;
+    }
+    .hero-tab{height:28px; padding:0 10px; font-size:12px}
+    .hud-btn{height:34px; padding:0 10px; font-size:12px}
+    #btn-mute{width:34px}
+    #hint{bottom:calc(env(safe-area-inset-bottom,0px) + 58px); font-size:12px}
+  }
+
+  /* Subtle bottom control hint on first launch */
+  #hint{
+    position:absolute; left:50%; transform:translateX(-50%);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 22px);
+    padding:7px 16px; border-radius:999px;
+    background:rgba(14,18,28,.58); border:1px solid rgba(255,255,255,.15);
+    color:rgba(244,247,251,.92); font-size:13px; font-weight:500; letter-spacing:.03em;
+    pointer-events:none; white-space:nowrap;
+    transition:opacity .65s ease;
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  }
+  #hint.fade{opacity:0}
+
+  .hidden{display:none !important}
+
+  /* Replay cinema letterbox & tint */
+  #bars div{position:absolute;left:0;right:0;height:11dvh;background:#000;transition:transform .45s ease;pointer-events:none;z-index:6}
+  #bars div:first-child{top:0;transform:translateY(-100%)}
+  #bars div:last-child{bottom:0;transform:translateY(100%)}
+  #game.replay #bars div{transform:none}
+  #game.replay #cv{filter:saturate(.82) contrast(1.12)}
+  #game.replay #tint{opacity:1}
+  #game.replay .howto-open, #game.replay #hud-actions{opacity:0;pointer-events:none}
+  #tint{position:absolute;inset:0;background:var(--replay-tint);mix-blend-mode:multiply;opacity:0;transition:opacity .45s;pointer-events:none;z-index:5}
+  #rec{
+    position:absolute; left:18px; top:calc(env(safe-area-inset-top,0px) + 5.5dvh); transform:translateY(-50%);
+    font-size:14px; font-weight:800; letter-spacing:.22em; color:#f2fff4;
+    pointer-events:none; z-index:7;
+  }
+  #rec::before{
+    content:""; display:inline-block; width:10px; height:10px; border-radius:50%;
+    background:var(--rec); margin-right:8px; vertical-align:-1px;
+    box-shadow:0 0 8px var(--rec);
+  }
+  .howto-open{width:auto;min-height:44px}
+  .result-note{font-size:14px;color:var(--accent);font-weight:600;margin:4px 0 8px}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="cv"></canvas>
+
+  <div id="hud-top" aria-live="polite">
+    <div id="score-pill">
+      <span id="count">0发</span>
+      <span id="graze-badge">⚡ 擦弹 0</span>
+    </div>
+    <div id="graze-pop" aria-hidden="true"></div>
+  </div>
+
+  <div id="hud-actions">
+    <a href="../../" class="hud-btn home-btn" title="返回游戏主页">🏠 <span class="home-tx">主页</span></a>
+    <div id="hero-switch" class="hero-switch" role="group" aria-label="切换主角">
+      <button type="button" class="hero-tab" data-hero="char1">角色一</button>
+      <button type="button" class="hero-tab" data-hero="char2">角色二</button>
+      <button type="button" class="hero-tab" data-hero="char3">角色三</button>
+      <button type="button" class="hero-tab active" data-hero="char4">角色四</button>
+    </div>
+    <button id="btn-theme" class="hud-btn" type="button" title="切换场景光影主题">🌇 夕照</button>
+    <button id="btn-mute" class="hud-btn" type="button" title="开关音效" aria-label="开关音效">🔊</button>
+  </div>
+
+  <div id="hint">按住拖动 / 方向键 弯曲上身躲避弹道</div>
+
+  <div id="tint" aria-hidden="true"></div>
+  <div id="bars" aria-hidden="true"><div></div><div></div></div>
+  <div id="rec" class="hidden">慢放重播</div>
+
+  <dialog id="result" class="result" data-best="high" data-best-key="dodgeABullet.best" aria-live="polite">
+    <p class="result-head">本局躲避</p>
+    <p class="result-value" id="res-count"></p>
+    <p class="result-note" id="res-note"></p>
+    <p class="result-best"></p>
+    <div class="result-btns">
+      <button id="replay" type="button">重播</button>
+      <button id="share" type="button">分享</button>
+      <button id="retry" type="button" data-primary>再来一次</button>
+    </div>
+  </dialog>
+
+  <section class="howto" data-pos="top-left" hidden>
+    <h2>玩法说明</h2>
+    <p>站在《功夫》猪笼城寨大院中央的青石圆础上，双脚锁定在地面，只通过弯曲上半身躲避对面 4 名 1940 年代高顶礼帽黑西装枪手的子弹。子弹会瞄准射击瞬间你的头、胸、腰位置飞来。手臂同样算作身体的一部分，任何位置中弹即结束。坚持时间越久，弹速越快、火力越密集！</p>
+    <h2>操作方式</h2>
+    <p>按住屏幕任意位置并拖动：向下拖会大幅后仰（触发屈膝铁板桥动作），向上拖前倾，向左右拖侧倾；松手会自动回弹直立。电脑端也支持鼠标拖动或使用键盘方向键 / WASD 控制。</p>
+    <h2>高分技巧</h2>
+    <p>每颗子弹前方都有实时追踪的预警轨迹线：<strong>红色</strong>表示保持当前姿势会被命中，<strong>青白色</strong>表示当前安全。向预警线变白的一侧移动即可躲开。紧贴身体 16 厘米内闪过会触发<strong>⚡ 极限擦弹</strong>（迸发火花并累计连击）！由于身体具有真实弹簧惯性和回弹，提前预判发力会更稳。</p>
+    <p class="howto-home"><a href="../../">← 返回游戏主页</a></p>
+  </section>
+</div>
+
+<script src="./_ext/cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="./js/audio.js?v=7"></script>
+<script src="./js/shooter-builder.js?v=7"></script>
+<script src="./js/scene-builder.js?v=7"></script>
+<script src="./js/game.js?v=7"></script>
+<script src="./common/js/howto.js?v=7" defer></script>
+<script src="./common/js/result.js?v=7" defer></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "version": 7,
+  "characters": [
+    {
+      "id": "smile_emoji",
+      "name": "笑脸黄豆",
+      "procedural": "smile_emoji",
+      "standing": null,
+      "ragdoll": null
+    },
+    {
+      "id": "voxel_blocky",
+      "name": "我的世界史蒂夫",
+      "procedural": "voxel_blocky",
+      "standing": null,
+      "ragdoll": null
+    },
+    {
+      "id": "mario_uncle",
+      "name": "马里奥大叔",
+      "procedural": "mario_uncle",
+      "standing": null,
+      "ragdoll": null
+    },
+    {
+      "id": "lego",
+      "name": "乐高积木小人",
+      "procedural": "lego",
+      "standing": null,
+      "ragdoll": null
+    },
+    {
+      "id": "panda_meme",
+      "name": "熊猫头",
+      "procedural": "panda_meme",
+      "standing": null,
+      "ragdoll": null
+    }
+  ],
+  "poops": [
+    {
+      "id": "original",
+      "name": "原版粉色",
+      "glb": null
+    }
+  ]
+}
